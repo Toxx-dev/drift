@@ -37,7 +37,7 @@
 //   node drift.mjs                       the register: every session, oldest first, and the curve
 //   node drift.mjs --session <file>      one session, sentence by sentence
 //   node drift.mjs --top N               how many units the detail lists (default 20)
-//   node drift.mjs --config <file>       a config other than ./keepsake.config.json
+//   node drift.mjs --config <file>       a config other than ./drift.config.json
 //   node drift.mjs --self-test           planted repeats, run for real
 //
 // exit 0 a reading · 1 the self-test failed · 2 usage or config error
@@ -59,7 +59,7 @@ const readFileOr = (p) => { try { return fs.readFileSync(p, 'utf8'); } catch { r
 // rest. Every path resolves against the config file's own folder.
 function loadConfig(file) {
   const full = path.resolve(file);
-  if (!fs.existsSync(full)) die(`no config at ${full} — copy keepsake.config.example.json beside the tool, or pass --config <file>; the demo config at examples/receipts-and-drift/keepsake.config.json is a ready-made start`);
+  if (!fs.existsSync(full)) die(`no config at ${full} — copy drift.config.example.json beside the tool, or pass --config <file>; the demo config at examples/receipts-and-drift/drift.config.json is a ready-made start`);
   let cfg;
   try { cfg = JSON.parse(fs.readFileSync(full, 'utf8')); }
   catch (e) { die(`the config at ${full} could not be read as JSON — ${e.message}`); }
@@ -97,13 +97,22 @@ const isExcluded = (cfg, file) => cfg.exclude.some((x) => path.basename(file).st
 function sessionFiles(cfg) {
   let names = [];
   try { names = fs.readdirSync(cfg.dir); } catch { return []; }
+  // A session's date is the date in its filename, not the file's own last-write time: a copy or a
+  // re-export moves an mtime, and an old session would then move along the curve. An undated
+  // filename keeps its own time, which is the best signal it has.
+  const stamp = (f) => {
+    const m = f.match(/(\d{4})-(\d{2})-(\d{2})/);
+    return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  };
   return names
     .filter((f) => /\.(jsonl|json)$/i.test(f))
     .map((f) => {
       const p = path.join(cfg.dir, f);
       let st;
       try { st = fs.statSync(p); } catch { return null; }
-      return st.isFile() ? { p, t: st.mtimeMs } : null;
+      if (!st.isFile()) return null;
+      const d = stamp(f);
+      return { p, t: d === null ? st.mtimeMs : d };
     })
     .filter(Boolean)
     .sort((a, b) => a.t - b.t || a.p.localeCompare(b.p))
@@ -382,13 +391,13 @@ function selfTest() {
     const orig = write('orig-notes.jsonl', [line(5), line(6)]);
     // speech that never clears the floor: units 0, which is unmeasured and never clean
     const unmeasured = write('session-10-unmeasured.jsonl', ['Short line one.', 'Short line two.', 'Short line one.']);
-    fs.writeFileSync(path.join(dir, 'keepsake.config.json'), JSON.stringify({
+    fs.writeFileSync(path.join(dir, 'drift.config.json'), JSON.stringify({
       sessions: { dir: 'sessions', exclude: ['rig-'] },
       drift: { sentenceChars: 40, rate: 1.0 },
     }));
     fs.writeFileSync(path.join(dir, 'zero.json'), JSON.stringify({ sessions: { dir: 'sessions' }, drift: { rate: 0 } }));
 
-    const conf = loadConfig(path.join(dir, 'keepsake.config.json'));
+    const conf = loadConfig(path.join(dir, 'drift.config.json'));
     const rows = [clean, ref, reissue, starved, rig, forty, thirtyNine, caseFile, gap20File, gap21File, mixedFile, orig, unmeasured].map((f) => summarize(conf, f));
     const [s1, s2, s3, s4, rigRow, f40, f39, caseRow, g20, g21, mixed, origRow, unm] = rows;
     note(s1.rate === 0 && s1.shape === 'clean', 'the clean session reads 0% and clean');
@@ -424,9 +433,9 @@ if (has('--help') || has('-h')) {
   node drift.mjs                       the register: every session, oldest first, and the curve
   node drift.mjs --session <file>      one session, sentence by sentence
   node drift.mjs --top N               how many units the detail lists (default 20)
-  node drift.mjs --config <file>       a config other than ./keepsake.config.json
+  node drift.mjs --config <file>       a config other than ./drift.config.json
   node drift.mjs --self-test           planted repeats, run for real
-  node drift.mjs --version             the guide's version
+  node drift.mjs --version             the tool's version
 
   exit 0 a reading · 1 the self-test failed · 2 usage or config error`);
   process.exit(0);
@@ -439,7 +448,7 @@ if (has('--version') || has('-v')) {
 
 if (has('--self-test')) process.exit(selfTest() ? 0 : 1);
 
-const cfg = loadConfig(arg('--config') || path.join(here, 'keepsake.config.json'));
+const cfg = loadConfig(arg('--config') || path.join(here, 'drift.config.json'));
 
 if (arg('--session')) detail(cfg, path.resolve(arg('--session')));
 else register(cfg);

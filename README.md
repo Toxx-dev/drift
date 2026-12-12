@@ -66,7 +66,7 @@ Paths print in the platform's own separators — Linux shows `/`. `node check.mj
 
 ## Install
 
-Two ways in.
+Two ways in, both run before they were written here.
 
 ```console
 # from a clone
