@@ -1,0 +1,5 @@
+{
+  "_readme": "The drift register's config. Copy beside your project and point it at yours. Every path resolves against this file's own folder. sessions.dir holds one JSON object per line per session (role + text, and ctx if your export carries the prompt size); sessions.exclude names files a rig fishes with, so the curve is not moved by them and the exclusions are printed. drift.sentenceChars is the floor — a shorter sentence is not counted. drift.rate is the share of speech units that counts as drift.",
+  "sessions": { "dir": "sessions", "exclude": [] },
+  "drift": { "sentenceChars": 40, "rate": 1.0 }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "drift",
+  "version": "0.1.0",
+  "description": "How much of a session repeats itself, and where did the repeating start? Counts the sentences an agent says twice, keeps reference apart from re-issue, and reads the ceiling and onset off your own sessions.",
+  "type": "module",
+  "bin": {
+    "drift": "drift.mjs"
+  },
+  "files": [
+    "drift.mjs",
+    "drift.config.example.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node check.mjs",
+    "self-test": "node drift.mjs --self-test",
+    "bench": "node bench/mutate.mjs"
+  },
+  "keywords": [
+    "agents",
+    "llm",
+    "repetition",
+    "sessions",
+    "measurement",
+    "context"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Toxx-dev/drift.git"
+  }
+}

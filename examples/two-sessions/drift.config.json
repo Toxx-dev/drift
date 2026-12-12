@@ -1,0 +1,11 @@
+{
+  "_readme": "The drift register's demo: two sessions and one config. Every path resolves against this file's own folder.",
+  "drift": {
+    "sentenceChars": 40,
+    "rate": 1.0
+  },
+  "sessions": {
+    "dir": "sessions",
+    "exclude": []
+  }
+}
